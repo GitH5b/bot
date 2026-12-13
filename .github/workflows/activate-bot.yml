@@ -24,8 +24,4 @@ jobs:
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
         run: |
-          if [ -z "$DISCORD_TOKEN" ]; then
-            echo "::error::Set the DISCORD_TOKEN repository secret before activating the bot."
-            exit 1
-          fi
-          cargo run --release
+          bash ./run-bot.sh

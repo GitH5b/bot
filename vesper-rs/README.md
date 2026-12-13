@@ -9,8 +9,8 @@ Bot de Discord en Rust. Fases 1 (base), 2 (persistencia), 3 (XP y diversión), 4
 
 Activa **Message Content Intent** en el Developer Portal (necesario para comandos con prefijo).
 
-### Ejecutar desde GitHub Actions
-El workflow manual `Activate Discord bot` ejecuta el bot en un runner temporal. Configura el secreto `DISCORD_TOKEN` en **Settings → Secrets and variables → Actions** y luego inicia el workflow desde **Actions**. Cada ejecución dura como máximo 6 horas; vuelve a iniciarla cuando termine. Esto no sustituye un host siempre activo.
+### Reinicios automáticos y GitHub Actions
+`bash run-bot.sh` compila el bot y lo reinicia 5 segundos después de que termine o se cierre inesperadamente. Se detiene al recibir `Ctrl+C` o `SIGTERM`. En GitHub, configura el secreto `DISCORD_TOKEN` en **Settings → Secrets and variables → Actions** y ejecuta manualmente `Activate Discord bot` desde **Actions**. El runner es temporal y dura como máximo 6 horas; el script no puede reiniciar el bot después de que GitHub termine el runner. Para mantenerlo siempre activo, ejecútalo en un servidor con un supervisor de procesos.
 
 ## Variables de entorno
 | Variable | Por defecto | Para qué |
