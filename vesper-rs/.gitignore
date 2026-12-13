@@ -1,0 +1,5 @@
+/target
+token.txt
+.env
+*.sqlite3
+*.sqlite3-*
