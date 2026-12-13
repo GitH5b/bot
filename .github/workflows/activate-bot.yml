@@ -19,6 +19,8 @@ jobs:
         working-directory: vesper-rs
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: dtolnay/rust-toolchain@stable
       - name: Run bot
         env:
