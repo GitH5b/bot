@@ -18,9 +18,16 @@ jobs:
       run:
         working-directory: vesper-rs
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download source archive
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --location --silent --show-error \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
+            | tar -xz --strip-components=1 --exclude='token.txt'
       - uses: dtolnay/rust-toolchain@stable
       - name: Run bot
         env:
