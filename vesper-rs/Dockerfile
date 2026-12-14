@@ -1,7 +1,7 @@
 FROM rust:1-slim AS build
 WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential pkg-config && rm -rf /var/lib/apt/lists/*
-COPY vesper-rs/ .
+COPY . .
 RUN cargo build --release
 
 FROM debian:bookworm-slim
