@@ -7,6 +7,7 @@ pub mod diversion;
 pub mod economia;
 pub mod moderacion;
 pub mod niveles;
+pub mod codigo;
 
 use crate::{Data, Error};
 
@@ -22,5 +23,6 @@ pub fn all() -> Vec<poise::Command<Data, Error>> {
     cmds.extend(bienvenida::commands());
     cmds.extend(tickets::commands());
     cmds.extend(sorteos::commands());
+    cmds.extend(codigo::commands());
     cmds
 }
