@@ -2,7 +2,7 @@
 
 use poise::serenity_prelude as serenity;
 
-use crate::{errores::aviso, permisos, Context, Error};
+use crate::{errores::aviso, estilo, permisos, Context, Error};
 
 fn servidor(ctx: Context<'_>) -> Result<serenity::GuildId, Error> {
     ctx.guild_id()
@@ -24,7 +24,7 @@ pub async fn welcome_channel(
 ) -> Result<(), Error> {
     let g = servidor(ctx)?;
     ctx.data().db.fijar_canal_de(g.get(), "welcome", canal.get()).await?;
-    ctx.say(format!("✅ Canal de bienvenida: <#{}>", canal.get())).await?;
+    estilo::ok(ctx, "Canal de bienvenida", format!("<#{}>", canal.get())).await?;
     Ok(())
 }
 
@@ -43,7 +43,7 @@ pub async fn goodbye_channel(
 ) -> Result<(), Error> {
     let g = servidor(ctx)?;
     ctx.data().db.fijar_canal_de(g.get(), "goodbye", canal.get()).await?;
-    ctx.say(format!("✅ Canal de despedida: <#{}>", canal.get())).await?;
+    estilo::ok(ctx, "Canal de despedida", format!("<#{}>", canal.get())).await?;
     Ok(())
 }
 
@@ -81,7 +81,7 @@ pub async fn auto_role(
     }
 
     ctx.data().db.fijar_canal_de(g.get(), "autorole", rol.id.get()).await?;
-    ctx.say(format!("✅ Autorol: <@&{}>", rol.id.get())).await?;
+    estilo::ok(ctx, "Autorol", format!("<@&{}>", rol.id.get())).await?;
     Ok(())
 }
 

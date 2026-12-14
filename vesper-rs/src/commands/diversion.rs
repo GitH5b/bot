@@ -5,7 +5,7 @@
 
 use rand::{seq::SliceRandom, Rng};
 
-use crate::{errores::aviso, Context, Error};
+use crate::{errores::aviso, estilo, Context, Error};
 
 const OCHO_BOLA: [&str; 12] = [
     "Sí, definitivamente.",
@@ -36,7 +36,7 @@ pub async fn bola_magica(
     let respuesta = *OCHO_BOLA
         .choose(&mut rand::thread_rng())
         .ok_or_else(|| aviso("La bola mágica se quedó sin respuestas"))?;
-    ctx.say(format!("🎱 {respuesta}")).await?;
+    estilo::info(ctx, "🎱 Bola mágica", format!("{respuesta}")).await?;
     Ok(())
 }
 
@@ -59,7 +59,7 @@ pub async fn dice(
         (0..n).map(|_| rng.gen_range(1..=caras)).collect()
     };
     let suma: u32 = tiros.iter().sum();
-    ctx.say(format!("🎲 {tiros:?} → **{suma}**")).await?;
+    estilo::info(ctx, "🎲 Dados", format!("Tiros: `{tiros:?}`\nTotal: **{suma}**")).await?;
     Ok(())
 }
 
@@ -68,7 +68,7 @@ pub async fn dice(
 pub async fn coin(ctx: Context<'_>) -> Result<(), Error> {
     let cara = rand::thread_rng().gen_bool(0.5);
     let resultado = if cara { "Cara" } else { "Cruz" };
-    ctx.say(format!("🪙 **{resultado}**")).await?;
+    estilo::info(ctx, "🪙 Moneda", format!("Ha salido **{resultado}**")).await?;
     Ok(())
 }
 
@@ -96,7 +96,7 @@ pub async fn piedra_papel_tijera(
     } else {
         "Gané yo"
     };
-    ctx.say(format!("🪨📄✂️ Tú: **{tuya}** · Yo: **{bot}** → {veredicto}")).await?;
+    estilo::info(ctx, "🪨📄✂️ Piedra, papel o tijera", format!("Tú: **{tuya}**\nYo: **{bot}**\n\n{veredicto}")).await?;
     Ok(())
 }
 
@@ -111,7 +111,7 @@ pub async fn even(
         return Err(aviso("El número es demasiado grande."));
     }
     let paridad = if numero % 2 == 0 { "par" } else { "impar" };
-    ctx.say(format!("🔢 {numero} es **{paridad}**.")).await?;
+    estilo::info(ctx, "🔢 Par o impar", format!("{numero} es **{paridad}**.")).await?;
     Ok(())
 }
 

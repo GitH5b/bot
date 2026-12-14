@@ -78,12 +78,12 @@ pub async fn automod(
         "on" => {
             cfg.enabled = true;
             ctx.data().db.guardar_automod(g, cfg).await?;
-            ctx.say("✅ AutoMod encendido.").await?;
+            estilo::ok(ctx, "AutoMod", "AutoMod **encendido**.").await?;
         }
         "off" => {
             cfg.enabled = false;
             ctx.data().db.guardar_automod(g, cfg).await?;
-            ctx.say("🔴 AutoMod apagado.").await?;
+            estilo::responder(ctx, estilo::CORAL, "🔴 AutoMod", "AutoMod **apagado**.").await?;
         }
         _ => return Err(aviso("Usa `on` u `off`, o déjalo vacío para ver el estado.")),
     }
@@ -116,7 +116,7 @@ pub async fn modulo(
     let mut cfg = ctx.data().db.automod_config(g).await?;
     set_modulo(&mut cfg.modules, &clave, encendido);
     ctx.data().db.guardar_automod(g, cfg).await?;
-    ctx.say(format!("✅ **{clave}** → {}", marca(encendido))).await?;
+    estilo::ok(ctx, "AutoMod", format!("**{clave}** → {}", marca(encendido))).await?;
     Ok(())
 }
 
@@ -149,7 +149,7 @@ pub async fn add_word(
     }
     cfg.bad_words.push(p.clone());
     ctx.data().db.guardar_automod(g, cfg).await?;
-    ctx.say(format!("✅ Palabra añadida: `{p}`")).await?;
+    estilo::ok(ctx, "Palabra añadida", format!("`{p}`")).await?;
     Ok(())
 }
 
@@ -177,7 +177,7 @@ pub async fn remove_word(
         return Err(aviso("Esa palabra no está en la lista."));
     }
     ctx.data().db.guardar_automod(g, cfg).await?;
-    ctx.say(format!("🗑️ Palabra quitada: `{p}`")).await?;
+    estilo::responder(ctx, estilo::AMBAR, "🗑️ Palabra quitada", format!("`{p}`")).await?;
     Ok(())
 }
 
@@ -225,7 +225,7 @@ pub async fn ignorar_canal(ctx: Context<'_>) -> Result<(), Error> {
         "🙈 Ignoro este canal."
     };
     ctx.data().db.guardar_automod(g, cfg).await?;
-    ctx.say(mensaje).await?;
+    estilo::info(ctx, "AutoMod", mensaje).await?;
     Ok(())
 }
 
@@ -247,11 +247,11 @@ pub async fn preset(
     let mut cfg = ctx.data().db.automod_config(g).await?;
     aplicar_preset(&mut cfg, nivel);
     ctx.data().db.guardar_automod(g, cfg).await?;
-    ctx.say(format!("✅ Preset **{}** aplicado.", match nivel {
+    let nombre = match nivel {
         Nivel::Basico => "básico",
         Nivel::Estricto => "estricto",
-    }))
-    .await?;
+    };
+    estilo::ok(ctx, "Preset aplicado", format!("Preset **{nombre}** activo.")).await?;
     Ok(())
 }
 

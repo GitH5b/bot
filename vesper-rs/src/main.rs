@@ -112,14 +112,18 @@ async fn manejar_error(error: poise::FrameworkError<'_, Data, Error>) {
     match error {
         poise::FrameworkError::Command { error, ctx, .. } => {
             let texto = match error.downcast_ref::<errores::Aviso>() {
-                Some(aviso) => format!("❌ {aviso}"),
+                Some(aviso) => aviso.to_string(),
                 None => {
                     error!("Error interno en un comando: {error}");
-                    "❌ Algo salió mal al ejecutar el comando. Inténtalo de nuevo.".to_string()
+                    "Algo salió mal al ejecutar el comando. Inténtalo de nuevo.".to_string()
                 }
             };
             let _ = ctx
-                .send(poise::CreateReply::default().content(texto).ephemeral(true))
+                .send(
+                    poise::CreateReply::default()
+                        .embed(estilo::embed(estilo::CORAL, "❌ Error", &texto))
+                        .ephemeral(true),
+                )
                 .await;
         }
         otro => {

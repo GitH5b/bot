@@ -28,3 +28,30 @@ pub fn embed(color: u32, titulo: &str, descripcion: &str) -> serenity::CreateEmb
         .color(color)
         .footer(pie())
 }
+
+/// Responde con un embed de estilo común (sustituye a `ctx.say` en texto plano).
+pub async fn responder(
+    ctx: crate::Context<'_>,
+    color: u32,
+    titulo: &str,
+    descripcion: impl AsRef<str>,
+) -> Result<(), crate::Error> {
+    ctx.send(poise::CreateReply::default().embed(embed(color, titulo, descripcion.as_ref())))
+        .await?;
+    Ok(())
+}
+
+/// Confirmación (verde).
+pub async fn ok(ctx: crate::Context<'_>, titulo: &str, desc: impl AsRef<str>) -> Result<(), crate::Error> {
+    responder(ctx, SALVIA, &format!("✅ {titulo}"), desc).await
+}
+
+/// Acción de moderación (coral).
+pub async fn mod_(ctx: crate::Context<'_>, titulo: &str, desc: impl AsRef<str>) -> Result<(), crate::Error> {
+    responder(ctx, CORAL, titulo, desc).await
+}
+
+/// Mensaje neutro o divertido (ámbar).
+pub async fn info(ctx: crate::Context<'_>, titulo: &str, desc: impl AsRef<str>) -> Result<(), crate::Error> {
+    responder(ctx, AMBAR, titulo, desc).await
+}
