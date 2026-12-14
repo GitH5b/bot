@@ -8,6 +8,7 @@ mod db;
 mod economia;
 mod errores;
 mod estilo;
+mod extras;
 mod events;
 mod permisos;
 mod registro;
@@ -17,6 +18,7 @@ mod xp;
 
 use anyhow::Result;
 use poise::serenity_prelude as serenity;
+use songbird::SerenityInit;
 use tracing::{error, info};
 
 /// Estado compartido entre comandos.
@@ -93,6 +95,7 @@ async fn run() -> Result<()> {
                     }
                 }
                 sorteos::iniciar_bucle(ctx.clone(), db.clone());
+                extras::iniciar_bucle_recordatorios(ctx.clone(), db.clone());
                 Ok(Data {
                     db,
                     xp_cooldown: xp::Cooldown::new(xp::XP_COOLDOWN),
@@ -106,6 +109,12 @@ async fn run() -> Result<()> {
 
     let mut client = serenity::ClientBuilder::new(&cfg.token, intents)
         .framework(framework)
+        .register_songbird()
+        .cache_settings({
+            let mut c = serenity::cache::Settings::default();
+            c.max_messages = 500;
+            c
+        })
         .await?;
     client.start().await?;
     Ok(())
