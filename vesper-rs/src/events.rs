@@ -35,7 +35,12 @@ pub async fn manejar(
                 error!("Error en la charla: {e}");
             }
         }
-        serenity::FullEvent::MessageUpdate { event: actualizacion, .. } => {
+        serenity::FullEvent::MessageUpdate { old_if_available, new, event: actualizacion } => {
+            if let Some(nuevo) = new {
+                if let Err(e) = crate::extras::mensaje_editado(ctx, data, old_if_available.as_ref(), nuevo).await {
+                    error!("Error al registrar la edición: {e}");
+                }
+            }
             if data.automod.tomar_resultado(actualizacion.id).is_none() {
                 match actualizacion.channel_id.message(ctx, actualizacion.id).await {
                     Ok(msg) => {
@@ -46,6 +51,24 @@ pub async fn manejar(
                     // Puede fallar si el mensaje ya se borró; no es un error del bot.
                     Err(e) => debug!("No pude leer la edición: {e}"),
                 }
+            }
+        }
+        serenity::FullEvent::MessageDelete { channel_id, deleted_message_id, guild_id } => {
+            if let Err(e) = crate::extras::mensaje_borrado(ctx, data, *channel_id, *deleted_message_id, *guild_id).await {
+                error!("Error al registrar el borrado: {e}");
+            }
+        }
+        serenity::FullEvent::ReactionAdd { add_reaction } => {
+            if let Err(e) = crate::extras::reaccion_rol(ctx, data, add_reaction, true).await {
+                error!("Error en rol por reacción: {e}");
+            }
+            if let Err(e) = crate::extras::starboard(ctx, data, add_reaction).await {
+                error!("Error en el starboard: {e}");
+            }
+        }
+        serenity::FullEvent::ReactionRemove { removed_reaction } => {
+            if let Err(e) = crate::extras::reaccion_rol(ctx, data, removed_reaction, false).await {
+                error!("Error en rol por reacción: {e}");
             }
         }
         serenity::FullEvent::GuildMemberAddition { new_member } => {
