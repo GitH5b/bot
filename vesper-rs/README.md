@@ -1,4 +1,4 @@
-# Vesper Guard (Rust)
+# Dusk (Rust)
 
 Bot de Discord en Rust. Fases 1 (base), 2 (persistencia), 3 (XP y diversión), 4 (economía), 5 (moderación) 6 (AutoMod sin IA), 7 (bienvenidas), 8 (tickets) y 9 (sorteos) completadas.
 

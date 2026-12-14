@@ -14,7 +14,7 @@ pub const ROJO: u32 = 0xE57F73;
 /// Mismo color que `CORAL` en bot/estilo.py: peligro, salidas, moderación.
 pub const CORAL: u32 = 0xE57F73;
 
-pub const SELLO: &str = "✦ Vesper Guard";
+pub const SELLO: &str = "✦ Dusk";
 
 pub fn pie() -> serenity::CreateEmbedFooter {
     serenity::CreateEmbedFooter::new(SELLO)
