@@ -4,7 +4,7 @@
 
 use poise::serenity_prelude as serenity;
 
-use crate::{errores::aviso, sorteos, Context, Error};
+use crate::{errores::aviso, estilo, sorteos, Context, Error};
 
 fn servidor(ctx: Context<'_>) -> Result<serenity::GuildId, Error> {
     ctx.guild_id()
@@ -70,7 +70,7 @@ pub async fn start(
     match resultado {
         Ok(()) => {
             if let poise::Context::Application(_) = ctx {
-                ctx.say("✅ Sorteo creado.").await?;
+                estilo::ok(ctx, "Sorteo creado", "El sorteo ya está en marcha.").await?;
             }
             Ok(())
         }
@@ -102,7 +102,7 @@ pub async fn end(
         return Err(aviso("Ese sorteo ya terminó."));
     }
     sorteos::finalizar(ctx.serenity_context(), &ctx.data().db, &sorteo, crate::economia::ahora_ms()).await?;
-    ctx.say("✅ Sorteo terminado.").await?;
+    estilo::ok(ctx, "Sorteo terminado", "Se ha cerrado el sorteo.").await?;
     Ok(())
 }
 
@@ -133,7 +133,7 @@ pub async fn reroll(
         .await?
         .map_err(aviso)?;
     if let poise::Context::Application(_) = ctx {
-        ctx.say("✅ Nuevo ganador elegido.").await?;
+        estilo::ok(ctx, "Nuevo ganador", "Se ha elegido otro ganador.").await?;
     }
     Ok(())
 }

@@ -2,7 +2,7 @@
 
 use poise::serenity_prelude::{self as serenity, Mentionable};
 
-use crate::{errores::aviso, tickets, Context, Error};
+use crate::{errores::aviso, estilo, tickets, Context, Error};
 
 fn servidor(ctx: Context<'_>) -> Result<serenity::GuildId, Error> {
     ctx.guild_id()
@@ -37,7 +37,7 @@ pub async fn create_panel(
                 .components(vec![serenity::CreateActionRow::Buttons(vec![tickets::boton_abrir()])]),
         )
         .await?;
-    ctx.say(format!("✅ Panel enviado en <#{}>", canal.get())).await?;
+    estilo::ok(ctx, "Panel enviado", format!("<#{}>", canal.get())).await?;
     Ok(())
 }
 
@@ -46,10 +46,10 @@ pub async fn create_panel(
 pub async fn open_ticket(ctx: Context<'_>) -> Result<(), Error> {
     let g = servidor(ctx)?;
     let texto = match tickets::crear(ctx.serenity_context(), ctx.data(), g, ctx.author()).await? {
-        Ok(canal) => format!("✅ Ticket creado: <#{}>", canal.get()),
+        Ok(canal) => return estilo::ok(ctx, "Ticket creado", format!("<#{}>", canal.get())).await,
         Err(motivo) => motivo,
     };
-    ctx.say(texto).await?;
+    estilo::responder(ctx, estilo::CORAL, "❌ No se pudo abrir el ticket", texto).await?;
     Ok(())
 }
 
@@ -82,7 +82,7 @@ pub async fn add_user(
             },
         )
         .await?;
-    ctx.say(format!("✅ {} añadido al ticket.", usuario.mention())).await?;
+    estilo::ok(ctx, "Añadido al ticket", usuario.mention().to_string()).await?;
     Ok(())
 }
 
@@ -112,7 +112,7 @@ pub async fn remove_user(
             serenity::PermissionOverwriteType::Member(usuario.id),
         )
         .await?;
-    ctx.say(format!("✅ **{}** quitado del ticket.", usuario.name)).await?;
+    estilo::ok(ctx, "Quitado del ticket", format!("**{}**", usuario.name)).await?;
     Ok(())
 }
 

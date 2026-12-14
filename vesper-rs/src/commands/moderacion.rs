@@ -134,7 +134,7 @@ pub async fn ban(
         )
         .await?;
     registrar(ctx, guild, estilo::ROJO, "🔨 Ban", usuario.id, &usuario.name, &razon).await?;
-    ctx.say(format!("🔨 **{}** baneado. Razón: {razon}", usuario.name)).await?;
+    estilo::mod_(ctx, "🔨 Usuario baneado", format!("**{}**\n**Razón:** {razon}", usuario.name)).await?;
     Ok(())
 }
 
@@ -152,7 +152,7 @@ pub async fn unban(
         .map_err(|_| aviso("Pon un ID de usuario válido."))?;
     guild.unban(ctx.http(), objetivo).await?;
     registrar(ctx, guild, estilo::VERDE, "✅ Unban", objetivo, &objetivo.to_string(), "Desbaneado").await?;
-    ctx.say(format!("✅ Usuario `{objetivo}` desbaneado.")).await?;
+    estilo::ok(ctx, "Usuario desbaneado", format!("`{objetivo}`")).await?;
     Ok(())
 }
 
@@ -183,7 +183,7 @@ pub async fn kick(
         .kick_with_reason(ctx.http(), usuario.id, &format!("{razon} | Mod: {}", ctx.author().name))
         .await?;
     registrar(ctx, guild, estilo::ROJO, "👢 Kick", usuario.id, &usuario.name, &razon).await?;
-    ctx.say(format!("👢 **{}** expulsado. Razón: {razon}", usuario.name)).await?;
+    estilo::mod_(ctx, "👢 Usuario expulsado", format!("**{}**\n**Razón:** {razon}", usuario.name)).await?;
     Ok(())
 }
 
@@ -223,7 +223,7 @@ pub async fn mute(
         &format!("{minutos} min · {razon}"),
     )
     .await?;
-    ctx.say(format!("🔇 **{}** silenciado {minutos} min. Razón: {razon}", usuario.name)).await?;
+    estilo::mod_(ctx, "🔇 Usuario silenciado", format!("**{}** · {minutos} min\n**Razón:** {razon}", usuario.name)).await?;
     Ok(())
 }
 
@@ -240,7 +240,7 @@ pub async fn unmute(
         .map_err(|_| aviso("Menciona a un usuario que esté en el servidor."))?;
     validar_jerarquia(ctx, guild, usuario.id, Some(&miembro), false).await?;
     miembro.enable_communication(ctx.serenity_context()).await?;
-    ctx.say(format!("🔊 **{}** ya puede hablar.", usuario.name)).await?;
+    estilo::ok(ctx, "Silencio quitado", format!("**{}** ya puede hablar.", usuario.name)).await?;
     Ok(())
 }
 
@@ -282,10 +282,12 @@ pub async fn warn(
         .await;
     }
     registrar(ctx, guild, estilo::MIEL, "⚠️ Warn", usuario.id, &usuario.name, &razon).await?;
-    ctx.say(format!(
-        "⚠️ Advertencia para **{}** ({total} en total). Razón: {razon}",
-        usuario.name
-    ))
+    estilo::responder(
+        ctx,
+        estilo::MIEL,
+        "⚠️ Advertencia",
+        format!("**{}** · {total} en total\n**Razón:** {razon}", usuario.name),
+    )
     .await?;
     Ok(())
 }
@@ -299,7 +301,7 @@ pub async fn warns(
     let guild = servidor(ctx)?;
     let lista = ctx.data().db.warns(guild.get(), usuario.id.get()).await?;
     if lista.is_empty() {
-        ctx.say("✅ Sin advertencias.").await?;
+        estilo::ok(ctx, "Sin advertencias", "Este usuario tiene el historial limpio.").await?;
         return Ok(());
     }
     let inicio = lista.len().saturating_sub(AVISOS_MOSTRADOS);
@@ -356,7 +358,7 @@ pub async fn delwarn(
         &format!("#{numero}"),
     )
     .await?;
-    ctx.say(format!("🧹 Advertencia {numero} quitada. Quedan {quedan}.")).await?;
+    estilo::ok(ctx, "Advertencia quitada", format!("Advertencia {numero} eliminada. Quedan **{quedan}**.")).await?;
     Ok(())
 }
 
@@ -378,7 +380,7 @@ pub async fn clearwarns(
         &format!("{borradas} advertencias"),
     )
     .await?;
-    ctx.say(format!("🧹 {borradas} advertencias borradas.")).await?;
+    estilo::ok(ctx, "Advertencias borradas", format!("**{borradas}** eliminadas.")).await?;
     Ok(())
 }
 
@@ -416,7 +418,7 @@ pub async fn purge(
         1 => canal.delete_message(ctx.http(), ids[0]).await?,
         _ => canal.delete_messages(ctx.http(), &ids).await?,
     }
-    ctx.say(format!("🧹 {} mensajes borrados.", ids.len())).await?;
+    estilo::ok(ctx, "Mensajes borrados", format!("**{}** mensajes eliminados.", ids.len())).await?;
     Ok(())
 }
 
