@@ -1,5 +1,6 @@
 mod automod;
 mod bienvenidas;
+mod charla;
 mod codigo;
 mod commands;
 mod config;
@@ -24,6 +25,7 @@ pub struct Data {
     pub xp_cooldown: xp::Cooldown,
     pub automod: automod::motor::Estado,
     pub tickets: tickets::Estado,
+    pub charla: charla::Estado,
 }
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
@@ -96,6 +98,7 @@ async fn run() -> Result<()> {
                     xp_cooldown: xp::Cooldown::new(xp::XP_COOLDOWN),
                     automod: automod::motor::Estado::default(),
                     tickets: tickets::Estado::default(),
+                    charla: charla::Estado::default(),
                 })
             })
         })
