@@ -1,6 +1,7 @@
 mod automod;
 mod bienvenidas;
 mod charla;
+mod codigo;
 mod commands;
 mod config;
 mod db;
