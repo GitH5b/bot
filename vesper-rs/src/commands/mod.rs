@@ -1,5 +1,6 @@
 pub mod automod;
 pub mod bienvenida;
+pub mod charla;
 pub mod core;
 pub mod sorteos;
 pub mod tickets;
@@ -14,6 +15,7 @@ use crate::{Data, Error};
 pub fn all() -> Vec<poise::Command<Data, Error>> {
     let mut cmds = Vec::new();
     cmds.extend(core::commands());
+    cmds.extend(charla::commands());
     cmds.extend(niveles::commands());
     cmds.extend(diversion::commands());
     cmds.extend(economia::commands());

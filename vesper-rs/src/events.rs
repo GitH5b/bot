@@ -31,6 +31,9 @@ pub async fn manejar(
             if let Err(e) = ganar_xp(ctx, new_message, data).await {
                 error!("Error al conceder XP: {e}");
             }
+            if let Err(e) = charlar(ctx, new_message, data).await {
+                error!("Error en la charla: {e}");
+            }
         }
         serenity::FullEvent::MessageUpdate { event: actualizacion, .. } => {
             if data.automod.tomar_resultado(actualizacion.id).is_none() {
@@ -99,5 +102,26 @@ async fn ganar_xp(ctx: &serenity::Context, msg: &serenity::Message, data: &Data)
             .say(&ctx.http, format!("🎉 {} subió a nivel **{nivel}**!", msg.author.mention()))
             .await?;
     }
+    Ok(())
+}
+
+/// Si mencionan al bot (y no es un comando), responde con la charla offline.
+async fn charlar(ctx: &serenity::Context, msg: &serenity::Message, data: &Data) -> Result<(), Error> {
+    let yo = ctx.cache.current_user().id;
+    if msg.author.bot || !msg.mentions_user_id(yo) {
+        return Ok(());
+    }
+    let texto = msg
+        .content
+        .replace(&format!("<@{yo}>"), "")
+        .replace(&format!("<@!{yo}>"), "");
+    let texto = texto.trim();
+    if texto.is_empty() {
+        msg.reply(&ctx.http, "¿Sí? Dime algo y charlamos.").await?;
+        return Ok(());
+    }
+    let nombre = msg.author.global_name.as_deref().unwrap_or(&msg.author.name);
+    let respuesta = data.charla.responder(msg.author.id.get(), nombre, texto);
+    msg.reply(&ctx.http, respuesta).await?;
     Ok(())
 }
