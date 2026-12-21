@@ -9,6 +9,7 @@
 mod automod;
 mod bienvenida;
 mod economia;
+pub mod extras;
 mod legacy;
 pub mod sorteos;
 pub mod tickets;
@@ -25,7 +26,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use tracing::{info, warn};
 
 /// Migraciones en orden. La posición indica la versión: la i-ésima deja `user_version = i + 1`.
-const MIGRACIONES: &[&str] = &[SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7];
+const MIGRACIONES: &[&str] = &[SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8];
 
 const SCHEMA_V1: &str = "
 CREATE TABLE economy (
@@ -136,6 +137,33 @@ CREATE TABLE giveaway_winners (
     user_id     INTEGER NOT NULL,
     position    INTEGER NOT NULL,
     PRIMARY KEY (giveaway_id, position)
+);
+";
+
+const SCHEMA_V8: &str = "
+CREATE TABLE reminders (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL,
+    channel_id INTEGER NOT NULL,
+    texto      TEXT NOT NULL,
+    due_ms     INTEGER NOT NULL
+);
+CREATE INDEX reminders_by_due ON reminders (due_ms);
+CREATE TABLE reaction_roles (
+    guild_id   INTEGER NOT NULL,
+    message_id INTEGER NOT NULL,
+    emoji      TEXT NOT NULL,
+    role_id    INTEGER NOT NULL,
+    PRIMARY KEY (message_id, emoji)
+);
+CREATE TABLE starboard_config (
+    guild_id   INTEGER PRIMARY KEY,
+    channel_id INTEGER NOT NULL,
+    minimo     INTEGER NOT NULL DEFAULT 3
+);
+CREATE TABLE starboard_posts (
+    source_id INTEGER PRIMARY KEY,
+    post_id   INTEGER NOT NULL
 );
 ";
 
