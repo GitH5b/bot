@@ -10,7 +10,7 @@ from openai import OpenAI
 
 # ── Configuración ──────────────────────────────────────────────
 API_KEY = os.getenv("OPENROUTER_API_KEY")
-if not API_KEY:
+if not API_KEY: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
     print("Error: defina OPENROUTER_API_KEY en el entorno.")
     sys.exit(1)
 
